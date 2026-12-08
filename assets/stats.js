@@ -155,8 +155,14 @@ const AI_ROWS = ['S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];
 //   データは rank_record.json の ai.gf（評価ごと）・ai.ana_f（穴）・ai.sc[].f（スコア帯ごと）。古いファイルで無ければ押せない行のまま
 // 同じ日「ランクだけではなくスコア帯でも同じような確認ができるように」：2枚目のカード（スコア帯＝出馬表の点数・2.5点刻み）を足した
 const pct = (x, n) => `${(x / n * 100).toFixed(1)}%`;
-const avgPop = (v) => (v[5] ? (v[4] / v[5]).toFixed(1) : '—');
-const nums = (v) => `<td class="n">${v[0].toLocaleString('ja-JP')}</td><td class="n">${avgPop(v)}</td>`
+// 2026-12-08 ユーザー「平均人気も平均オッズにして」：列を平均オッズ（確定オッズの単純平均＝v[6]÷v[7]）に替えた。
+//   v[6]・v[7] の無い古い rank_record.json では「—」。100倍以上は小数を落とす（列の幅に収めるため）
+const avgOdds = (v) => {
+  if (!v[7]) return '—';
+  const x = v[6] / v[7];
+  return x >= 100 ? Math.round(x).toLocaleString('ja-JP') : x.toFixed(1);
+};
+const nums = (v) => `<td class="n">${v[0].toLocaleString('ja-JP')}</td><td class="n">${avgOdds(v)}</td>`
   + `<td>${pct(v[1], v[0])}</td><td>${pct(v[2], v[0])}</td><td>${pct(v[3], v[0])}</td>`;
 
 // 1行ぶん（tbody 1つ）。f（頭数の帯ごと）があれば押すと開く行にする
@@ -169,7 +175,7 @@ function grpRows(label, v, f, bands, cls) {
 }
 
 function rtTable(firstHead, body) {
-  return `<div class="det"><table class="rt rtf"><thead><tr><th>${firstHead}</th><th>頭数</th><th>平均人気<small>番人気</small></th><th>勝率<small>1着</small></th><th>連対率<small>2着以内</small></th><th>3着内率<small>3着以内</small></th></tr></thead>
+  return `<div class="det"><table class="rt rtf"><thead><tr><th>${firstHead}</th><th>頭数</th><th>平均オッズ<small>倍</small></th><th>勝率<small>1着</small></th><th>連対率<small>2着以内</small></th><th>3着内率<small>3着以内</small></th></tr></thead>
     ${body}</table></div>`;
 }
 
@@ -192,7 +198,7 @@ function aiDraw(el, ai) {
     ${rtTable('スコア', sc.map((r) => grpRows(`<span class="sb">${escapeHtml(r.k)}</span>`, r.v, r.f, bands)).join(''))}</section>` : '';
   el.innerHTML = `<section class="st26c rg26">
     <div class="top"><span class="ttl">AIの評価</span>${meta}</div>
-    <div class="per">取消は除く・人気は確定の人気</div>
+    <div class="per">取消は除く・オッズは確定オッズ</div>
     ${hint}
     ${rtTable('AIの評価', rows)}</section>${scCard}`;
   // 押すと頭数の帯の行を開く・閉じる
