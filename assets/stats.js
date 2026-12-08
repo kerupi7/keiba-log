@@ -150,22 +150,66 @@ const AI_ROWS = ['S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];
 
 // 2026-11-11 ユーザー「穴と各平均人気を載せてほしい」：平均人気の列と、穴の印が付いた馬の行（いちばん下）を足した。
 // 平均人気は v[4]÷v[5]（人気の合計÷人気の分かる頭数）。古い rank_record.json（4つだけ）でも壊れないように、無ければ「—」
+// 2026-12-08 ユーザー「各ランクを押した際に小頭数・中頭数・多頭数の場合の数字が見れるように」
+//   行を押すと、その行の下に頭数の帯（少頭数・中頭数・多頭数。ランクの札「頭数」と同じ帯）ごとの行が開く。もう一度押すと閉じる。
+//   データは rank_record.json の ai.gf（評価ごと）・ai.ana_f（穴）・ai.sc[].f（スコア帯ごと）。古いファイルで無ければ押せない行のまま
+// 同じ日「ランクだけではなくスコア帯でも同じような確認ができるように」：2枚目のカード（スコア帯＝出馬表の点数・2.5点刻み）を足した
+const pct = (x, n) => `${(x / n * 100).toFixed(1)}%`;
+const avgPop = (v) => (v[5] ? (v[4] / v[5]).toFixed(1) : '—');
+const nums = (v) => `<td class="n">${v[0].toLocaleString('ja-JP')}</td><td class="n">${avgPop(v)}</td>`
+  + `<td>${pct(v[1], v[0])}</td><td>${pct(v[2], v[0])}</td><td>${pct(v[3], v[0])}</td>`;
+
+// 1行ぶん（tbody 1つ）。f（頭数の帯ごと）があれば押すと開く行にする
+function grpRows(label, v, f, bands, cls) {
+  const subs = f ? bands.filter((b) => f[b.name] && f[b.name][0]).map((b) =>
+    `<tr class="sub"><td><span class="fb">${escapeHtml(b.name)}</span><span class="fr">${escapeHtml(b.range || '')}</span></td>${nums(f[b.name])}</tr>`).join('') : '';
+  const top = `<tr class="hd${subs ? ' tap' : ''}"${subs ? ' role="button" tabindex="0" aria-expanded="false"' : ''}>`
+    + `<td>${label}${subs ? '<i class="cv" aria-hidden="true">›</i>' : ''}</td>${nums(v)}</tr>`;
+  return `<tbody class="grp${cls ? ` ${cls}` : ''}">${top}${subs}</tbody>`;
+}
+
+function rtTable(firstHead, body) {
+  return `<div class="det"><table class="rt rtf"><thead><tr><th>${firstHead}</th><th>頭数</th><th>平均人気<small>番人気</small></th><th>勝率<small>1着</small></th><th>連対率<small>2着以内</small></th><th>3着内率<small>3着以内</small></th></tr></thead>
+    ${body}</table></div>`;
+}
+
 function aiDraw(el, ai) {
-  const pct = (x, n) => `${(x / n * 100).toFixed(1)}%`;
-  const avgPop = (v) => (v[5] ? (v[4] / v[5]).toFixed(1) : '—');
-  const row = (badge, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${badge}</td><td class="n">${v[0].toLocaleString('ja-JP')}</td>`
-    + `<td class="n">${avgPop(v)}</td><td>${pct(v[1], v[0])}</td><td>${pct(v[2], v[0])}</td><td>${pct(v[3], v[0])}</td></tr>`;
+  const bands = ai.bands || [];
+  const gf = ai.gf || {};
   const rows = AI_ROWS.map((k) => {
     const v = ai.g[k];
     if (!v || !v[0]) return '';
     // 札の色は + の付かない段と同じ。+ は文字が2つになるので幅を広げる（.rk.p）
-    return row(`<span class="rk ${k[0]}${k.length > 1 ? ' p' : ''}">${k}</span>`, v);
-  }).join('') + (ai.ana && ai.ana[0] ? row('<span class="rk ana">穴</span>', ai.ana, 'ana') : '');
+    return grpRows(`<span class="rk ${k[0]}${k.length > 1 ? ' p' : ''}">${k}</span>`, v, gf[k], bands);
+  }).join('') + (ai.ana && ai.ana[0] ? grpRows('<span class="rk ana">穴</span>', ai.ana, ai.ana_f, bands, 'ana') : '');
+  const meta = `<span class="meta">${rgDate(ai.from, true)}〜${rgDate(ai.to)}・${ai.races.toLocaleString('ja-JP')}レース</span>`;
+  const hint = bands.length ? `<div class="st26note rgf">行を押すと、${bands.map((b) => `${escapeHtml(b.name)}（${escapeHtml(b.range || '')}）`).join('・')}に分けた数字が開きます</div>` : '';
+  const sc = (ai.sc || []).filter((r) => r.v && r.v[0]);
+  const scCard = sc.length ? `<section class="st26c rg26">
+    <div class="top"><span class="ttl">スコア帯</span>${meta}</div>
+    <div class="per">出馬表のAIの点数・2.5点刻み・取消は除く</div>
+    ${hint}
+    ${rtTable('スコア', sc.map((r) => grpRows(`<span class="sb">${escapeHtml(r.k)}</span>`, r.v, r.f, bands)).join(''))}</section>` : '';
   el.innerHTML = `<section class="st26c rg26">
-    <div class="top"><span class="ttl">AIの評価</span><span class="meta">${rgDate(ai.from, true)}〜${rgDate(ai.to)}・${ai.races.toLocaleString('ja-JP')}レース</span></div>
+    <div class="top"><span class="ttl">AIの評価</span>${meta}</div>
     <div class="per">取消は除く・人気は確定の人気</div>
-    <div class="det"><table class="rt"><thead><tr><th>AIの評価</th><th>頭数</th><th>平均人気<small>番人気</small></th><th>勝率<small>1着</small></th><th>連対率<small>2着以内</small></th><th>3着内率<small>3着以内</small></th></tr></thead>
-    <tbody>${rows}</tbody></table></div></section>`;
+    ${hint}
+    ${rtTable('AIの評価', rows)}</section>${scCard}`;
+  // 押すと頭数の帯の行を開く・閉じる
+  const toggle = (tr) => {
+    const g = tr.closest('tbody.grp');
+    const on = !g.classList.contains('open');
+    g.classList.toggle('open', on);
+    tr.setAttribute('aria-expanded', on ? 'true' : 'false');
+  };
+  el.addEventListener('click', (e) => {
+    const tr = e.target.closest('tr.hd.tap');
+    if (tr) toggle(tr);
+  });
+  el.addEventListener('keydown', (e) => {
+    const tr = e.target.closest('tr.hd.tap');
+    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); }
+  });
 }
 
 async function main() {
