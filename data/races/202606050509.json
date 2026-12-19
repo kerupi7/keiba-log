@@ -21,9 +21,9 @@
     "win5": null
   },
   "prediction": {
-    "predicted_at": "2026-12-19T13:07:22",
+    "predicted_at": "2026-12-19T14:00:54",
     "odds_basis": "中間オッズ",
-    "odds_fetched_at": "2026-12-19T13:05",
+    "odds_fetched_at": "2026-12-19T13:59",
     "info_sufficiency": 85,
     "analysis_state": "中間オッズ版",
     "stance": "pass",
@@ -544,34 +544,58 @@
     },
     "day_bias": {
       "surface": "芝",
-      "n_races": 2,
-      "today_races": 2,
+      "n_races": 3,
+      "today_races": 3,
       "prev_races": 0,
       "prev_days": [],
       "surfaces": {
         "芝": {
-          "inner_pct": 26.7,
-          "outer_pct": 13.3,
-          "diff": 13.4,
-          "n_races": 2,
+          "inner_pct": 26.1,
+          "outer_pct": 13.0,
+          "diff": 13.1,
+          "n_races": 3,
           "label": "内枠有利傾向"
         }
       },
       "front_wins": 1,
-      "rear_wins": 1,
+      "rear_wins": 2,
       "pace_label": "平均的",
       "legs": {
-        "front": 5,
+        "front": 8,
         "rear": 1,
-        "total": 6,
-        "front_pct": 83.3,
+        "total": 9,
+        "front_pct": 88.9,
         "base_pct": 62.2,
-        "n_races": 2,
+        "n_races": 3,
         "no_data_races": 0,
-        "label": null
+        "label": "前が残りやすい"
       }
     },
-    "time_trend": null,
+    "time_trend": {
+      "value": 0.91,
+      "label": "時計かかる",
+      "n_races": 3,
+      "n_days": 1,
+      "today_races": 3,
+      "prev_races": 0,
+      "races": [
+        {
+          "race_id": "202606050503",
+          "residual": 0.06,
+          "same_day": true
+        },
+        {
+          "race_id": "202606050505",
+          "residual": 0.6,
+          "same_day": true
+        },
+        {
+          "race_id": "202606050506",
+          "residual": 2.07,
+          "same_day": true
+        }
+      ]
+    },
     "leg_bias": [
       {
         "style": "逃げ",
@@ -614,14 +638,14 @@
       "note": "オッズと頭数から出した目安です。買い目には影響しません。",
       "model_version": "upset-3",
       "threshold_line": "堅いが43%以上なので堅い",
-      "average_line": "全レース平均32%より22ポイント多い",
+      "average_line": "全レース平均32%より27ポイント多い",
       "classes": [
         {
           "key": "kata",
           "name": "堅い",
-          "percent": 54,
+          "percent": 59,
           "base_percent": 32,
-          "prob": 0.533535,
+          "prob": 0.590972,
           "card": "3番人気以内で決まる",
           "selected": true,
           "tendency_caption": "「堅い」で決まったレースでは（過去11,960レース）",
@@ -647,9 +671,9 @@
         {
           "key": "naka",
           "name": "中荒れ",
-          "percent": 43,
+          "percent": 38,
           "base_percent": 57,
-          "prob": 0.43367,
+          "prob": 0.378964,
           "card": "4番人気以下が1頭絡む",
           "selected": false,
           "tendency_caption": "「中荒れ」で決まったレースでは（過去11,960レース）",
@@ -677,7 +701,7 @@
           "name": "大荒れ",
           "percent": 3,
           "base_percent": 12,
-          "prob": 0.032795,
+          "prob": 0.030064,
           "card": "8番人気以下が突っ込む",
           "selected": false,
           "tendency_caption": "「大荒れ」で決まったレースでは（過去11,960レース）",
@@ -831,9 +855,9 @@
       "sex_age": "牡2",
       "weight_carried": 56.0,
       "jockey": "津村明秀",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 502,
+      "body_weight_diff": 2,
+      "body_weight_source": "live",
       "sire": "シスキン",
       "damsire": "マンハッタンカフェ",
       "trainer": "美浦・田島",
@@ -1716,8 +1740,20 @@
             "exp": 0.2286,
             "lift": 0.981
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "500〜",
+            "n": 446,
+            "rate": 0.2713,
+            "exp": 0.2459,
+            "lift": 1.103
+          },
+          "wratio": {
+            "level": "軽い",
+            "n": 860,
+            "rate": 0.2523,
+            "exp": 0.2292,
+            "lift": 1.101
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -1746,7 +1782,13 @@
             "exp": 0.1093,
             "lift": 0.892
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -1776,10 +1818,32 @@
             "lift": 1.007
           }
         },
-        "up": 3,
+        "up": 11,
         "dn": 0,
-        "net": 3,
+        "net": 11,
         "conds": [
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distchg",
+                "短縮"
+              ],
+              [
+                "numpos",
+                "内"
+              ]
+            ],
+            "sign": 1,
+            "n": 210,
+            "rate": 0.3,
+            "exp": 0.2201,
+            "lift": 1.363,
+            "z": 3.14
+          },
           {
             "c": [
               [
@@ -1827,6 +1891,160 @@
           {
             "c": [
               [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 232,
+            "rate": 0.3448,
+            "exp": 0.2703,
+            "lift": 1.276,
+            "z": 2.86
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 283,
+            "rate": 0.3145,
+            "exp": 0.2504,
+            "lift": 1.256,
+            "z": 2.8
+          },
+          {
+            "c": [
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "style",
+                "逃先"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 238,
+            "rate": 0.3739,
+            "exp": 0.3055,
+            "lift": 1.224,
+            "z": 2.53
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 452,
+            "rate": 0.2942,
+            "exp": 0.2406,
+            "lift": 1.223,
+            "z": 3.01
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distexp",
+                "浅・実績あり"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 257,
+            "rate": 0.4319,
+            "exp": 0.3579,
+            "lift": 1.207,
+            "z": 2.71
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "style",
+                "逃先"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 317,
+            "rate": 0.347,
+            "exp": 0.2892,
+            "lift": 1.2,
+            "z": 2.52
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 443,
+            "rate": 0.2912,
+            "exp": 0.2432,
+            "lift": 1.198,
+            "z": 2.66
+          },
+          {
+            "c": [
+              [
                 "prevcorner",
                 "3番手以内"
               ],
@@ -1847,7 +2065,7 @@
             "z": 2.85
           }
         ],
-        "conds_total": 3
+        "conds_total": 11
       },
       "training_rank": {
         "grade": "A",
@@ -2204,11 +2422,11 @@
         "top2": 0.0805,
         "top3": 0.1494
       },
-      "estimated_prob": 0.031229,
-      "fair_odds": 32.0,
-      "odds": 25.2,
+      "estimated_prob": 0.027427,
+      "fair_odds": 36.5,
+      "odds": 30.3,
       "popularity": 7,
-      "ev": -0.21,
+      "ev": -0.17,
       "ability_mark": null,
       "bet_mark": null,
       "landmine_reason": null,
@@ -2233,9 +2451,9 @@
       "sex_age": "牝2",
       "weight_carried": 55.0,
       "jockey": "矢野貴之",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 464,
+      "body_weight_diff": 5,
+      "body_weight_source": "live",
       "sire": "マインドユアビスケッツ",
       "damsire": "ダイワメジャー",
       "trainer": "地方・川島一",
@@ -3109,8 +3327,20 @@
             "exp": 0.2286,
             "lift": 0.981
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "460-500",
+            "n": 1485,
+            "rate": 0.231,
+            "exp": 0.2301,
+            "lift": 1.004
+          },
+          "wratio": {
+            "level": "標準",
+            "n": 1597,
+            "rate": 0.221,
+            "exp": 0.2267,
+            "lift": 0.975
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -3139,7 +3369,13 @@
             "exp": 0.3545,
             "lift": 1.06
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -3163,10 +3399,32 @@
             "lift": 1.007
           }
         },
-        "up": 2,
+        "up": 4,
         "dn": 0,
-        "net": 2,
+        "net": 4,
         "conds": [
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "上位"
+              ],
+              [
+                "rota",
+                "中3-5週"
+              ]
+            ],
+            "sign": 1,
+            "n": 158,
+            "rate": 0.3671,
+            "exp": 0.2672,
+            "lift": 1.374,
+            "z": 3.15
+          },
           {
             "c": [
               [
@@ -3206,9 +3464,31 @@
             "exp": 0.2551,
             "lift": 1.358,
             "z": 3.11
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sire",
+                "その他"
+              ]
+            ],
+            "sign": 1,
+            "n": 296,
+            "rate": 0.402,
+            "exp": 0.3234,
+            "lift": 1.243,
+            "z": 3.19
           }
         ],
-        "conds_total": 2
+        "conds_total": 4
       },
       "training_rank": {
         "grade": "C",
@@ -3574,9 +3854,9 @@
         "top2": 0.006,
         "top3": 0.0114
       },
-      "estimated_prob": 0.008446,
-      "fair_odds": 118.4,
-      "odds": 71.7,
+      "estimated_prob": 0.008073,
+      "fair_odds": 123.9,
+      "odds": 75.0,
       "popularity": 8,
       "ev": -0.39,
       "ability_mark": null,
@@ -3603,9 +3883,9 @@
       "sex_age": "牡2",
       "weight_carried": 56.0,
       "jockey": "Ｍ．デムーロ",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 562,
+      "body_weight_diff": 6,
+      "body_weight_source": "live",
       "sire": "ナダル",
       "damsire": "シンボリクリスエス",
       "trainer": "美浦・小島",
@@ -4513,8 +4793,20 @@
             "exp": 0.2286,
             "lift": 0.981
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "500〜",
+            "n": 446,
+            "rate": 0.2713,
+            "exp": 0.2459,
+            "lift": 1.103
+          },
+          "wratio": {
+            "level": "軽い",
+            "n": 860,
+            "rate": 0.2523,
+            "exp": 0.2292,
+            "lift": 1.101
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -4543,7 +4835,13 @@
             "exp": 0.2084,
             "lift": 0.988
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -4573,9 +4871,9 @@
             "lift": 1.007
           }
         },
-        "up": 12,
+        "up": 21,
         "dn": 0,
-        "net": 12,
+        "net": 21,
         "conds": [
           {
             "c": [
@@ -4646,6 +4944,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "上位"
+              ],
+              [
+                "rota",
+                "中3-5週"
+              ]
+            ],
+            "sign": 1,
+            "n": 158,
+            "rate": 0.3671,
+            "exp": 0.2672,
+            "lift": 1.374,
+            "z": 3.15
+          },
+          {
+            "c": [
+              [
                 "numpos",
                 "内"
               ],
@@ -4686,6 +5006,28 @@
             "exp": 0.2259,
             "lift": 1.364,
             "z": 2.5
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distchg",
+                "短縮"
+              ],
+              [
+                "numpos",
+                "内"
+              ]
+            ],
+            "sign": 1,
+            "n": 210,
+            "rate": 0.3,
+            "exp": 0.2201,
+            "lift": 1.363,
+            "z": 3.14
           },
           {
             "c": [
@@ -4752,6 +5094,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "rota",
+                "中3-5週"
+              ],
+              [
+                "waku",
+                "中枠"
+              ]
+            ],
+            "sign": 1,
+            "n": 230,
+            "rate": 0.3435,
+            "exp": 0.2609,
+            "lift": 1.316,
+            "z": 3.2
+          },
+          {
+            "c": [
+              [
                 "age",
                 "4-5歳"
               ],
@@ -4814,6 +5178,138 @@
           {
             "c": [
               [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 232,
+            "rate": 0.3448,
+            "exp": 0.2703,
+            "lift": 1.276,
+            "z": 2.86
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 283,
+            "rate": 0.3145,
+            "exp": 0.2504,
+            "lift": 1.256,
+            "z": 2.8
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevcorner",
+                "中団"
+              ],
+              [
+                "sire",
+                "その他"
+              ]
+            ],
+            "sign": 1,
+            "n": 403,
+            "rate": 0.2556,
+            "exp": 0.2043,
+            "lift": 1.251,
+            "z": 2.84
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 452,
+            "rate": 0.2942,
+            "exp": 0.2406,
+            "lift": 1.223,
+            "z": 3.01
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distexp",
+                "浅・実績あり"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 257,
+            "rate": 0.4319,
+            "exp": 0.3579,
+            "lift": 1.207,
+            "z": 2.71
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 443,
+            "rate": 0.2912,
+            "exp": 0.2432,
+            "lift": 1.198,
+            "z": 2.66
+          },
+          {
+            "c": [
+              [
                 "homeaway",
                 "地元"
               ],
@@ -4830,7 +5326,7 @@
             "z": 2.55
           }
         ],
-        "conds_total": 12
+        "conds_total": 21
       },
       "training_rank": {
         "grade": "A",
@@ -5178,11 +5674,11 @@
         "top2": 0.234,
         "top3": 0.4063
       },
-      "estimated_prob": 0.060761,
-      "fair_odds": 16.5,
-      "odds": 16.6,
+      "estimated_prob": 0.052409,
+      "fair_odds": 19.1,
+      "odds": 22.0,
       "popularity": 6,
-      "ev": 0.01,
+      "ev": 0.15,
       "ability_mark": "▲",
       "bet_mark": null,
       "landmine_reason": null,
@@ -5207,9 +5703,9 @@
       "sex_age": "牡2",
       "weight_carried": 56.0,
       "jockey": "ルメール",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 492,
+      "body_weight_diff": -4,
+      "body_weight_source": "live",
       "sire": "エピファネイア",
       "damsire": "ハービンジャー",
       "trainer": "美浦・木村",
@@ -6037,8 +6533,20 @@
             "exp": 0.2112,
             "lift": 1.094
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "460-500",
+            "n": 1485,
+            "rate": 0.231,
+            "exp": 0.2301,
+            "lift": 1.004
+          },
+          "wratio": {
+            "level": "軽い",
+            "n": 860,
+            "rate": 0.2523,
+            "exp": 0.2292,
+            "lift": 1.101
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -6067,7 +6575,13 @@
             "exp": 0.3545,
             "lift": 1.06
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "継続",
             "n": 586,
@@ -6097,10 +6611,182 @@
             "lift": 1.007
           }
         },
-        "up": 6,
+        "up": 24,
         "dn": 0,
-        "net": 6,
+        "net": 24,
         "conds": [
+          {
+            "c": [
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "jockey",
+                "その他"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 120,
+            "rate": 0.3583,
+            "exp": 0.2473,
+            "lift": 1.449,
+            "z": 3.21
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 135,
+            "rate": 0.3481,
+            "exp": 0.2444,
+            "lift": 1.424,
+            "z": 3.14
+          },
+          {
+            "c": [
+              [
+                "style",
+                "差"
+              ],
+              [
+                "waku",
+                "中枠"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 114,
+            "rate": 0.3158,
+            "exp": 0.225,
+            "lift": 1.403,
+            "z": 2.61
+          },
+          {
+            "c": [
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 160,
+            "rate": 0.3312,
+            "exp": 0.2433,
+            "lift": 1.362,
+            "z": 2.92
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ]
+            ],
+            "sign": 1,
+            "n": 184,
+            "rate": 0.3424,
+            "exp": 0.2627,
+            "lift": 1.304,
+            "z": 2.74
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ]
+            ],
+            "sign": 1,
+            "n": 144,
+            "rate": 0.4583,
+            "exp": 0.3523,
+            "lift": 1.301,
+            "z": 2.94
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 232,
+            "rate": 0.3448,
+            "exp": 0.2703,
+            "lift": 1.276,
+            "z": 2.86
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 283,
+            "rate": 0.3145,
+            "exp": 0.2504,
+            "lift": 1.256,
+            "z": 2.8
+          },
           {
             "c": [
               [
@@ -6118,6 +6804,28 @@
             "exp": 0.3394,
             "lift": 1.246,
             "z": 2.59
+          },
+          {
+            "c": [
+              [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "jockey",
+                "その他"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 293,
+            "rate": 0.3208,
+            "exp": 0.2595,
+            "lift": 1.236,
+            "z": 2.69
           },
           {
             "c": [
@@ -6144,6 +6852,72 @@
           {
             "c": [
               [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 290,
+            "rate": 0.3379,
+            "exp": 0.2739,
+            "lift": 1.234,
+            "z": 2.73
+          },
+          {
+            "c": [
+              [
+                "bweight",
+                "460-500"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "waku",
+                "中枠"
+              ]
+            ],
+            "sign": 1,
+            "n": 161,
+            "rate": 0.5093,
+            "exp": 0.4133,
+            "lift": 1.232,
+            "z": 2.69
+          },
+          {
+            "c": [
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 165,
+            "rate": 0.4667,
+            "exp": 0.38,
+            "lift": 1.228,
+            "z": 2.51
+          },
+          {
+            "c": [
+              [
                 "homeaway",
                 "地元"
               ],
@@ -6162,6 +6936,28 @@
             "exp": 0.395,
             "lift": 1.224,
             "z": 3.73
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 452,
+            "rate": 0.2942,
+            "exp": 0.2406,
+            "lift": 1.223,
+            "z": 3.01
           },
           {
             "c": [
@@ -6188,6 +6984,94 @@
           {
             "c": [
               [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 338,
+            "rate": 0.3284,
+            "exp": 0.2703,
+            "lift": 1.215,
+            "z": 2.69
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 358,
+            "rate": 0.3268,
+            "exp": 0.2708,
+            "lift": 1.207,
+            "z": 2.65
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distexp",
+                "浅・実績あり"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 257,
+            "rate": 0.4319,
+            "exp": 0.3579,
+            "lift": 1.207,
+            "z": 2.71
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 443,
+            "rate": 0.2912,
+            "exp": 0.2432,
+            "lift": 1.198,
+            "z": 2.66
+          },
+          {
+            "c": [
+              [
                 "jockey",
                 "その他"
               ],
@@ -6210,6 +7094,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 392,
+            "rate": 0.4515,
+            "exp": 0.3843,
+            "lift": 1.175,
+            "z": 2.99
+          },
+          {
+            "c": [
+              [
                 "prevfin",
                 "1-3着"
               ],
@@ -6226,7 +7132,7 @@
             "z": 2.78
           }
         ],
-        "conds_total": 6
+        "conds_total": 24
       },
       "training_rank": {
         "grade": "S",
@@ -6569,11 +7475,11 @@
         "top2": 0.7677,
         "top3": 0.7677
       },
-      "estimated_prob": 0.510962,
-      "fair_odds": 2.0,
-      "odds": 1.6,
+      "estimated_prob": 0.532635,
+      "fair_odds": 1.9,
+      "odds": 1.5,
       "popularity": 1,
-      "ev": -0.18,
+      "ev": -0.2,
       "ability_mark": "◎",
       "bet_mark": null,
       "landmine_reason": null,
@@ -6598,9 +7504,9 @@
       "sex_age": "セ2",
       "weight_carried": 56.0,
       "jockey": "マーカンド",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 484,
+      "body_weight_diff": 8,
+      "body_weight_source": "live",
       "sire": "アルアイン",
       "damsire": "キングカメハメハ",
       "trainer": "栗東・池江",
@@ -7342,8 +8248,20 @@
             "exp": 0.2286,
             "lift": 0.981
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "460-500",
+            "n": 1485,
+            "rate": 0.231,
+            "exp": 0.2301,
+            "lift": 1.004
+          },
+          "wratio": {
+            "level": "標準",
+            "n": 1597,
+            "rate": 0.221,
+            "exp": 0.2267,
+            "lift": 0.975
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -7372,7 +8290,13 @@
             "exp": 0.3545,
             "lift": 1.06
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -7402,9 +8326,9 @@
             "lift": 1.007
           }
         },
-        "up": 7,
+        "up": 11,
         "dn": 0,
-        "net": 7,
+        "net": 11,
         "conds": [
           {
             "c": [
@@ -7453,6 +8377,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sire",
+                "その他"
+              ]
+            ],
+            "sign": 1,
+            "n": 296,
+            "rate": 0.402,
+            "exp": 0.3234,
+            "lift": 1.243,
+            "z": 3.19
+          },
+          {
+            "c": [
+              [
                 "numpos",
                 "中"
               ],
@@ -7475,6 +8421,28 @@
           {
             "c": [
               [
+                "bweight",
+                "460-500"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "waku",
+                "中枠"
+              ]
+            ],
+            "sign": 1,
+            "n": 161,
+            "rate": 0.5093,
+            "exp": 0.4133,
+            "lift": 1.232,
+            "z": 2.69
+          },
+          {
+            "c": [
+              [
                 "distchg",
                 "同距離"
               ],
@@ -7493,6 +8461,28 @@
             "exp": 0.2952,
             "lift": 1.22,
             "z": 2.58
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distexp",
+                "浅・実績あり"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 257,
+            "rate": 0.4319,
+            "exp": 0.3579,
+            "lift": 1.207,
+            "z": 2.71
           },
           {
             "c": [
@@ -7541,6 +8531,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 392,
+            "rate": 0.4515,
+            "exp": 0.3843,
+            "lift": 1.175,
+            "z": 2.99
+          },
+          {
+            "c": [
+              [
                 "prevfin",
                 "1-3着"
               ],
@@ -7557,7 +8569,7 @@
             "z": 2.78
           }
         ],
-        "conds_total": 7
+        "conds_total": 11
       },
       "training_rank": {
         "grade": "A",
@@ -7887,14 +8899,14 @@
         "top2": 0.3198,
         "top3": 0.5252
       },
-      "estimated_prob": 0.153962,
-      "fair_odds": 6.5,
-      "odds": 4.8,
+      "estimated_prob": 0.173225,
+      "fair_odds": 5.8,
+      "odds": 4.1,
       "popularity": 2,
-      "ev": -0.26,
+      "ev": -0.29,
       "ability_mark": "○",
       "bet_mark": "地雷",
-      "landmine_reason": "4.8倍(2番人気)だが3着内を外す確率は50%（オッズ相応なら44%）",
+      "landmine_reason": "4.1倍(2番人気)だが3着内を外す確率は45%（オッズ相応なら39%）",
       "ana_reason": null,
       "keshi": false,
       "finish": null,
@@ -7916,9 +8928,9 @@
       "sex_age": "牡2",
       "weight_carried": 56.0,
       "jockey": "武豊",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 500,
+      "body_weight_diff": 14,
+      "body_weight_source": "live",
       "sire": "モズアスコット",
       "damsire": "ゼンノロブロイ",
       "trainer": "美浦・古賀慎",
@@ -8751,8 +9763,20 @@
             "exp": 0.2112,
             "lift": 1.094
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "500〜",
+            "n": 446,
+            "rate": 0.2713,
+            "exp": 0.2459,
+            "lift": 1.103
+          },
+          "wratio": {
+            "level": "軽い",
+            "n": 860,
+            "rate": 0.2523,
+            "exp": 0.2292,
+            "lift": 1.101
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -8781,7 +9805,13 @@
             "exp": 0.2084,
             "lift": 0.988
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "+10kg以上",
+            "n": 296,
+            "rate": 0.2162,
+            "exp": 0.2185,
+            "lift": 0.989
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -8811,10 +9841,50 @@
             "lift": 1.007
           }
         },
-        "up": 2,
+        "up": 7,
         "dn": 0,
-        "net": 2,
+        "net": 7,
         "conds": [
+          {
+            "c": [
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "jockey",
+                "その他"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 120,
+            "rate": 0.3583,
+            "exp": 0.2473,
+            "lift": 1.449,
+            "z": 3.21
+          },
+          {
+            "c": [
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 160,
+            "rate": 0.3312,
+            "exp": 0.2433,
+            "lift": 1.362,
+            "z": 2.92
+          },
           {
             "c": [
               [
@@ -8858,9 +9928,75 @@
             "exp": 0.2064,
             "lift": 1.315,
             "z": 2.93
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 232,
+            "rate": 0.3448,
+            "exp": 0.2703,
+            "lift": 1.276,
+            "z": 2.86
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 283,
+            "rate": 0.3145,
+            "exp": 0.2504,
+            "lift": 1.256,
+            "z": 2.8
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 443,
+            "rate": 0.2912,
+            "exp": 0.2432,
+            "lift": 1.198,
+            "z": 2.66
           }
         ],
-        "conds_total": 2
+        "conds_total": 7
       },
       "training_rank": {
         "grade": "S",
@@ -9203,14 +10339,14 @@
         "top2": 0.1551,
         "top3": 0.2798
       },
-      "estimated_prob": 0.075841,
-      "fair_odds": 13.2,
-      "odds": 9.6,
+      "estimated_prob": 0.064417,
+      "fair_odds": 15.5,
+      "odds": 11.9,
       "popularity": 4,
-      "ev": -0.27,
+      "ev": -0.23,
       "ability_mark": null,
       "bet_mark": "地雷",
-      "landmine_reason": "9.6倍(4番人気)だが3着内を外す確率は66%（オッズ相応なら62%）",
+      "landmine_reason": "11.9倍(4番人気)だが3着内を外す確率は70%（オッズ相応なら66%）",
       "ana_reason": null,
       "keshi": false,
       "finish": null,
@@ -9232,9 +10368,9 @@
       "sex_age": "牡2",
       "weight_carried": 56.0,
       "jockey": "西村淳也",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 500,
+      "body_weight_diff": -8,
+      "body_weight_source": "live",
       "sire": "Flightline",
       "damsire": "Giant's Causeway",
       "trainer": "美浦・堀",
@@ -10194,8 +11330,20 @@
             "exp": 0.2145,
             "lift": 0.977
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "500〜",
+            "n": 446,
+            "rate": 0.2713,
+            "exp": 0.2459,
+            "lift": 1.103
+          },
+          "wratio": {
+            "level": "軽い",
+            "n": 860,
+            "rate": 0.2523,
+            "exp": 0.2292,
+            "lift": 1.101
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -10224,7 +11372,13 @@
             "exp": 0.3545,
             "lift": 1.06
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "乗り替わり",
             "n": 2396,
@@ -10254,10 +11408,32 @@
             "lift": 1.007
           }
         },
-        "up": 6,
+        "up": 21,
         "dn": 0,
-        "net": 6,
+        "net": 21,
         "conds": [
+          {
+            "c": [
+              [
+                "numpos",
+                "外"
+              ],
+              [
+                "style",
+                "逃先"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 123,
+            "rate": 0.3659,
+            "exp": 0.2515,
+            "lift": 1.455,
+            "z": 3.22
+          },
           {
             "c": [
               [
@@ -10305,6 +11481,138 @@
           {
             "c": [
               [
+                "style",
+                "逃先"
+              ],
+              [
+                "waku",
+                "外枠"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 161,
+            "rate": 0.3354,
+            "exp": 0.2562,
+            "lift": 1.309,
+            "z": 2.54
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 232,
+            "rate": 0.3448,
+            "exp": 0.2703,
+            "lift": 1.276,
+            "z": 2.86
+          },
+          {
+            "c": [
+              [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 283,
+            "rate": 0.3145,
+            "exp": 0.2504,
+            "lift": 1.256,
+            "z": 2.8
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sire",
+                "その他"
+              ]
+            ],
+            "sign": 1,
+            "n": 296,
+            "rate": 0.402,
+            "exp": 0.3234,
+            "lift": 1.243,
+            "z": 3.19
+          },
+          {
+            "c": [
+              [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 290,
+            "rate": 0.3379,
+            "exp": 0.2739,
+            "lift": 1.234,
+            "z": 2.73
+          },
+          {
+            "c": [
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 165,
+            "rate": 0.4667,
+            "exp": 0.38,
+            "lift": 1.228,
+            "z": 2.51
+          },
+          {
+            "c": [
+              [
                 "homeaway",
                 "地元"
               ],
@@ -10323,6 +11631,116 @@
             "exp": 0.395,
             "lift": 1.224,
             "z": 3.73
+          },
+          {
+            "c": [
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "style",
+                "逃先"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 238,
+            "rate": 0.3739,
+            "exp": 0.3055,
+            "lift": 1.224,
+            "z": 2.53
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 452,
+            "rate": 0.2942,
+            "exp": 0.2406,
+            "lift": 1.223,
+            "z": 3.01
+          },
+          {
+            "c": [
+              [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 338,
+            "rate": 0.3284,
+            "exp": 0.2703,
+            "lift": 1.215,
+            "z": 2.69
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distchg",
+                "同距離"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 358,
+            "rate": 0.3268,
+            "exp": 0.2708,
+            "lift": 1.207,
+            "z": 2.65
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "distexp",
+                "浅・実績あり"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 257,
+            "rate": 0.4319,
+            "exp": 0.3579,
+            "lift": 1.207,
+            "z": 2.71
           },
           {
             "c": [
@@ -10349,6 +11767,50 @@
           {
             "c": [
               [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "style",
+                "逃先"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 317,
+            "rate": 0.347,
+            "exp": 0.2892,
+            "lift": 1.2,
+            "z": 2.52
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ],
+              [
+                "wratio",
+                "軽い"
+              ]
+            ],
+            "sign": 1,
+            "n": 443,
+            "rate": 0.2912,
+            "exp": 0.2432,
+            "lift": 1.198,
+            "z": 2.66
+          },
+          {
+            "c": [
+              [
                 "prevcorner",
                 "3番手以内"
               ],
@@ -10371,6 +11833,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ],
+              [
+                "sex",
+                "牡セ"
+              ]
+            ],
+            "sign": 1,
+            "n": 392,
+            "rate": 0.4515,
+            "exp": 0.3843,
+            "lift": 1.175,
+            "z": 2.99
+          },
+          {
+            "c": [
+              [
                 "prevfin",
                 "1-3着"
               ],
@@ -10387,7 +11871,7 @@
             "z": 2.78
           }
         ],
-        "conds_total": 6
+        "conds_total": 21
       },
       "training_rank": {
         "grade": "B",
@@ -10743,11 +12227,11 @@
         "top2": 0.2049,
         "top3": 0.3612
       },
-      "estimated_prob": 0.091666,
-      "fair_odds": 10.9,
-      "odds": 8.2,
+      "estimated_prob": 0.08337,
+      "fair_odds": 12.0,
+      "odds": 9.3,
       "popularity": 3,
-      "ev": -0.25,
+      "ev": -0.22,
       "ability_mark": "△",
       "bet_mark": null,
       "landmine_reason": null,
@@ -10772,9 +12256,9 @@
       "sex_age": "牝2",
       "weight_carried": 55.0,
       "jockey": "横山和生",
-      "body_weight": null,
-      "body_weight_diff": null,
-      "body_weight_source": null,
+      "body_weight": 466,
+      "body_weight_diff": 0,
+      "body_weight_source": "live",
       "sire": "ロードカナロア",
       "damsire": "ジャングルポケット",
       "trainer": "美浦・奥村武",
@@ -11516,8 +13000,20 @@
             "exp": 0.2112,
             "lift": 1.094
           },
-          "bweight": null,
-          "wratio": null,
+          "bweight": {
+            "level": "460-500",
+            "n": 1485,
+            "rate": 0.231,
+            "exp": 0.2301,
+            "lift": 1.004
+          },
+          "wratio": {
+            "level": "標準",
+            "n": 1597,
+            "rate": 0.221,
+            "exp": 0.2267,
+            "lift": 0.975
+          },
           "age": {
             "level": "4-5歳",
             "n": 1181,
@@ -11546,7 +13042,13 @@
             "exp": 0.3545,
             "lift": 1.06
           },
-          "bwdelta": null,
+          "bwdelta": {
+            "level": "±9kg内",
+            "n": 2666,
+            "rate": 0.2254,
+            "exp": 0.2211,
+            "lift": 1.019
+          },
           "jchange": {
             "level": "継続",
             "n": 586,
@@ -11576,10 +13078,32 @@
             "lift": 1.007
           }
         },
-        "up": 3,
-        "dn": 5,
-        "net": -2,
+        "up": 6,
+        "dn": 10,
+        "net": -4,
         "conds": [
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "prevcorner",
+                "3番手以内"
+              ]
+            ],
+            "sign": 1,
+            "n": 146,
+            "rate": 0.3699,
+            "exp": 0.2805,
+            "lift": 1.318,
+            "z": 2.66
+          },
           {
             "c": [
               [
@@ -11627,6 +13151,50 @@
           {
             "c": [
               [
+                "age",
+                "4-5歳"
+              ],
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ]
+            ],
+            "sign": 1,
+            "n": 184,
+            "rate": 0.3424,
+            "exp": 0.2627,
+            "lift": 1.304,
+            "z": 2.74
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "damsire",
+                "中位"
+              ],
+              [
+                "prevfin",
+                "1-3着"
+              ]
+            ],
+            "sign": 1,
+            "n": 144,
+            "rate": 0.4583,
+            "exp": 0.3523,
+            "lift": 1.301,
+            "z": 2.94
+          },
+          {
+            "c": [
+              [
                 "damsire",
                 "中位"
               ],
@@ -11641,6 +13209,50 @@
             "exp": 0.3394,
             "lift": 1.246,
             "z": 2.59
+          },
+          {
+            "c": [
+              [
+                "numpos",
+                "外"
+              ],
+              [
+                "sire",
+                "上位"
+              ],
+              [
+                "wratio",
+                "標準"
+              ]
+            ],
+            "sign": -1,
+            "n": 166,
+            "rate": 0.1446,
+            "exp": 0.2432,
+            "lift": 0.595,
+            "z": -3.28
+          },
+          {
+            "c": [
+              [
+                "sire",
+                "上位"
+              ],
+              [
+                "waku",
+                "外枠"
+              ],
+              [
+                "wratio",
+                "標準"
+              ]
+            ],
+            "sign": -1,
+            "n": 206,
+            "rate": 0.1748,
+            "exp": 0.264,
+            "lift": 0.662,
+            "z": -3.22
           },
           {
             "c": [
@@ -11667,6 +13279,28 @@
           {
             "c": [
               [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "numpos",
+                "外"
+              ],
+              [
+                "sire",
+                "上位"
+              ]
+            ],
+            "sign": -1,
+            "n": 282,
+            "rate": 0.1773,
+            "exp": 0.2419,
+            "lift": 0.733,
+            "z": -2.83
+          },
+          {
+            "c": [
+              [
                 "numpos",
                 "外"
               ],
@@ -11711,6 +13345,28 @@
                 "地元"
               ],
               [
+                "numpos",
+                "外"
+              ],
+              [
+                "wratio",
+                "標準"
+              ]
+            ],
+            "sign": -1,
+            "n": 448,
+            "rate": 0.1473,
+            "exp": 0.1987,
+            "lift": 0.742,
+            "z": -3.03
+          },
+          {
+            "c": [
+              [
+                "homeaway",
+                "地元"
+              ],
+              [
                 "sire",
                 "上位"
               ],
@@ -11725,6 +13381,28 @@
             "exp": 0.2658,
             "lift": 0.773,
             "z": -2.63
+          },
+          {
+            "c": [
+              [
+                "bwdelta",
+                "±9kg内"
+              ],
+              [
+                "sire",
+                "上位"
+              ],
+              [
+                "waku",
+                "外枠"
+              ]
+            ],
+            "sign": -1,
+            "n": 352,
+            "rate": 0.1989,
+            "exp": 0.2545,
+            "lift": 0.781,
+            "z": -2.68
           },
           {
             "c": [
@@ -11745,7 +13423,7 @@
             "z": -2.74
           }
         ],
-        "conds_total": 8
+        "conds_total": 16
       },
       "training_rank": {
         "grade": "A",
@@ -12075,14 +13753,14 @@
         "top2": 0.1862,
         "top3": 0.3312
       },
-      "estimated_prob": 0.067134,
-      "fair_odds": 14.9,
-      "odds": 12.2,
+      "estimated_prob": 0.058445,
+      "fair_odds": 17.1,
+      "odds": 15.0,
       "popularity": 5,
-      "ev": -0.18,
+      "ev": -0.12,
       "ability_mark": "△",
       "bet_mark": "地雷",
-      "landmine_reason": "12.2倍(5番人気)だが3着内を外す確率は70%（オッズ相応なら66%）",
+      "landmine_reason": "15.0倍(5番人気)だが3着内を外す確率は74%（オッズ相応なら70%）",
       "ana_reason": null,
       "keshi": false,
       "finish": null,
@@ -12148,7 +13826,7 @@
         ],
         "p": 0.541456,
         "ana_p": null,
-        "odds": 1.6
+        "odds": 1.5
       },
       "5": {
         "tags": [
@@ -12156,7 +13834,7 @@
         ],
         "p": 0.125955,
         "ana_p": null,
-        "odds": 4.8
+        "odds": 4.1
       },
       "1": {
         "tags": [
@@ -12164,14 +13842,14 @@
           "勝率7位"
         ],
         "p": 0.030334,
-        "ana_p": 0.162305,
-        "odds": 25.2
+        "ana_p": 0.15313,
+        "odds": 30.3
       }
     },
     "label": "win-9",
     "prob_source": "predict.json（win-9）",
     "model_version": "betrule-w9-1",
-    "computed_at": "2026-12-19T13:07:22"
+    "computed_at": "2026-12-19T14:00:54"
   },
   "sections": {
     "overview_md": "**コース:** 中山芝1600m\n**馬場:** 曇 / 良  クッション値9.6 含水率: 4C=13.1% G前=11.8%\n**頭数:** 8頭\n\n**脚質傾向（コースデータ）:**\n- 逃げ: 18.6%/31.6%/40.4%（376走）→ 有利\n- 先行: 9.8%/21.9%/31.5%（1680走）→ やや有利\n- 差し: 5.3%/10.2%/17.1%（2151走）→ やや不利\n- 追込: 2.6%/4.3%/7.4%（1129走）→ 不利\n- 内外バイアス: 内枠有利（1枠1.21, 2枠1.11, 3枠1.12, 4枠1.20, 5枠1.01, 6枠0.77, 7枠0.76, 8枠0.82）\n\n### 逃げ候補・先行圧判定\n\n| 馬番 | 馬名 | 分類 | 先行率 |\n|---:|---|---|---:|\n| 5 | レッドシーカー | 逃げ | 2.00 |\n| 7 | サトノフルーク | 逃げ | 1.67 |\n| 1 | アヴィアトーレ | 先行(逃げ候補) | 1.33 |\n| 8 | スパリエーラ | 先行(番手) | 1.00 |\n| 3 | トゥザファイナル | 先行(番手) | 0.67 |\n| 4 | フィリオソラーレ | 先行(番手) | 0.50 |\n| 6 | ラードンチェイス | 先行 | 0.50 |\n\n**先行圧指数** = 0.888 → 高い(0.36〜)"
@@ -16963,7 +18641,7 @@
   "verification": null,
   "rankcard_meta": {
     "version": "rankcard-6",
-    "generated_at": "2026-12-19T13:07:28",
+    "generated_at": "2026-12-19T14:02:24",
     "cards": [
       "コース",
       "場",
