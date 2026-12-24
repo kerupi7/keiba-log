@@ -237,6 +237,118 @@
     return { lines: lines.length, points: points, buy: buy };
   }
 
+  // ── シート全体（2026-12-24 ユーザー「券種ごとでバラバラだと、予算1000円で全てを合わせた合成オッズや均等配分ができない」）──
+  //   全部の札の点を1つの束として扱う。m = 各札の measure。points = [{ line, row, type, key, unit, n }]
+  //   n は同じ買い目が何枚の札に入っているか（即PATでは1点にまとまるので、合成オッズと配分では1点ぶんに数える）
+  function pointsOf(lines, ms) {
+    var out = [], cnt = {};
+    lines.forEach(function (l, i) {
+      var st = l.state;
+      var type = st.betType === 'tansho' && st.tanFuku === 'fukusho' ? 'fukusho' : st.betType;
+      ms[i].rows.forEach(function (r, j) {
+        var key = r.frame ? Math.min(r.frame[0], r.frame[1]) + '-' + Math.max(r.frame[0], r.frame[1]) : r.key;
+        var id = type + ':' + key;
+        cnt[id] = (cnt[id] || 0) + 1;
+        out.push({ line: i, row: r, type: type, key: key, id: id, unit: ms[i].units[j] });
+      });
+    });
+    out.forEach(function (p) { p.n = cnt[p.id]; });
+    return out;
+  }
+  // 当たったときに戻る額の、一番少ない額と一番多い額。
+  //   馬単 3→1 と 3連単 3→1→5 のように券種をまたいで一緒に当たるので、1〜3着の並びを全部ためして足し合わせる。
+  //   （複勝・ワイドのオッズは下限。同着は考えない）
+  function payRange(points, units, site, heads) {
+    var pay = {}, has = {};
+    points.forEach(function (p, i) {
+      if (!p.row.odds) return;
+      has[p.type] = true;
+      pay[p.id] = (pay[p.id] || 0) + p.row.odds * units[i];
+    });
+    var hs = site.horses.filter(function (h) { return !h.scratched; })
+      .map(function (h) { return { n: Number(h.number), g: Number(h.gate) }; });
+    var two = function (x, y) { return x < y ? x + '-' + y : y + '-' + x; };
+    var lo = null, hi = null;
+    hs.forEach(function (a) {
+      var s1 = has.tansho ? (pay['tansho:' + a.n] || 0) : 0;
+      if (has.fukusho) s1 += pay['fukusho:' + a.n] || 0;
+      hs.forEach(function (b) {
+        if (b === a) return;
+        var s2 = s1;
+        if (has.fukusho) s2 += pay['fukusho:' + b.n] || 0;
+        if (has.umaren) s2 += pay['umaren:' + two(a.n, b.n)] || 0;
+        if (has.umatan) s2 += pay['umatan:' + a.n + '-' + b.n] || 0;
+        if (has.wakuren) s2 += pay['wakuren:' + two(a.g, b.g)] || 0;
+        if (has.wide) s2 += pay['wide:' + two(a.n, b.n)] || 0;
+        hs.forEach(function (c) {
+          if (c === a || c === b) return;
+          var s = s2;
+          if (has.fukusho && heads > 7) s += pay['fukusho:' + c.n] || 0;   // 7頭以下の複勝は2着まで
+          if (has.wide) s += (pay['wide:' + two(a.n, c.n)] || 0) + (pay['wide:' + two(b.n, c.n)] || 0);
+          if (has.sanrentan) s += pay['sanrentan:' + a.n + '-' + b.n + '-' + c.n] || 0;
+          if (has.sanrenpuku) s += pay['sanrenpuku:' + [a.n, b.n, c.n].sort(function (x, y) { return x - y; }).join('-')] || 0;
+          if (!s) return;
+          if (lo === null || s < lo) lo = s;
+          if (hi === null || s > hi) hi = s;
+        });
+      });
+    });
+    return { lo: lo, hi: hi };
+  }
+  // total を全部の点へ配った金額。way＝'even'（どの点も同じ額）／'pay'（どれが当たっても同じ額が戻る）
+  function shapeAll(points, total, way) {
+    if (way === 'pay' && points.some(function (p) { return !p.row.odds; })) return null;
+    return spread(total, points.map(function (p) { return (way === 'pay' ? 1 / p.row.odds : 1) / p.n; }));
+  }
+  function measureAll(lines, site, probs, heads, oddsAll) {
+    var ms = lines.map(function (l) { return measure(l, site, probs, heads, oddsAll); });
+    var points = pointsOf(lines, ms), buy = 0, inv = 0, all = true;
+    points.forEach(function (p) {
+      buy += p.unit;
+      if (p.row.odds) inv += 1 / p.row.odds / p.n; else all = false;
+    });
+    var units = points.map(function (p) { return p.unit; });
+    var types = {}, dup = false;
+    points.forEach(function (p) { types[p.type] = true; if (p.n > 1) dup = true; });
+    return {
+      points: points, units: units, buy: buy,
+      gousei: points.length && all && inv > 0 ? 1 / inv : null,
+      // 2点以上が一緒に当たることがあるか（あるときの合成オッズは目安）
+      multi: Object.keys(types).length > 1 || !!types.wide || !!types.fukusho || dup,
+      range: payRange(points, units, site, heads),
+    };
+  }
+  function same(a, b) { return !!a && a.every(function (x, i) { return x === b[i]; }); }
+  function putAll(lines, points, units) {
+    lines.forEach(function (l, i) {
+      var items = [], us = [];
+      points.forEach(function (p, j) { if (p.line === i) { items.push(p.row); us.push(units[j]); } });
+      putUnits(l, items, us);
+    });
+  }
+  function reshapeAll(raceId, way, site, probs, heads, oddsAll) {
+    var lines = load(raceId), ord = byType(lines), m = measureAll(ord, site, probs, heads, oddsAll);   // 端数の行き先が画面の並び（券種順）と揃うように
+    var us = shapeAll(m.points, m.buy, way);
+    if (!us) return;
+    putAll(ord, m.points, us);
+    save(raceId, lines);
+  }
+  // 予算を入れたとき。今「払戻をそろえる」「均等に」の形ならその形のまま、そうでなければ今の比のまま配る。
+  //   入らないとき（100円 × 点数 に届かない）は { ok: false, min: 要る額 }
+  function setTotal(raceId, v, site, probs, heads, oddsAll) {
+    var half = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    var total = normUnit(half.replace(/[^\d]/g, ''));
+    var lines = load(raceId), ord = byType(lines), m = measureAll(ord, site, probs, heads, oddsAll);   // 端数の行き先が画面の並び（券種順）と揃うように
+    var min = m.points.length * STEP;
+    if (total === null || total < min) return { ok: false, min: min, points: m.points.length };
+    if (total === m.buy) return { ok: true };
+    var way = same(shapeAll(m.points, m.buy, 'pay'), m.units) ? 'pay'
+      : same(shapeAll(m.points, m.buy, 'even'), m.units) ? 'even' : null;
+    putAll(ord, m.points, way ? shapeAll(m.points, total, way) : spread(total, m.units));
+    save(raceId, lines);
+    return { ok: true };
+  }
+
   // ── 描画 ────────────────────────────────────
   function yen(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ','); }
   function odds1(v) { return (v === null || v === undefined) ? '—' : v.toFixed(1); }
@@ -343,6 +455,44 @@
       + (open ? '展開を閉じる ∧' : '展開する ∨') + '</button></article>';
   }
 
+  // 一番上の「全体の配分」。1本だけのときは下の札と同じ中身になるので出さない
+  function allCard(lines, site, probs, heads, oddsAll) {
+    var m = measureAll(lines, site, probs, heads, oddsAll);
+    if (m.points.length < 2) return '';
+    var rng = function (r) { return r.lo === null ? '—' : r.lo === r.hi ? yen(r.lo) : yen(r.lo) + ' 〜 ' + yen(r.hi); };
+    var h = '<section class="bs-card bs-all" aria-label="シート全体の配分"><div class="bs-all-top">'
+      + '<div class="t">全体の配分<small>' + lines.length + '本 ' + m.points.length + '点をまとめて</small></div>'
+      + '<label>予算<input class="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" enterkeyhint="done" value="'
+      + yen(m.buy) + '" data-bs-total aria-label="シート全体の予算（100円単位）">円</label></div>';
+    if (m.range.lo !== null) {
+      h += '<div class="bs-gz"><div class="c"><span class="lb">合成オッズ'
+        + (m.multi ? '<span class="bs-gz-note">目安</span>' : '') + '</span>'
+        + '<span class="v n">' + (m.gousei === null ? '—' : odds1(m.gousei) + '<i>倍</i>') + '</span></div>'
+        + '<div class="c"><span class="lb">想定払戻</span><span class="v n pay">' + rng(m.range) + '<i>円</i></span></div></div>';
+      if (m.range.lo < m.buy) {
+        h += '<div class="bs-gz-warn"><span class="tg">当たっても損あり</span>'
+          + '<span>一番少ない当たりは ' + yen(m.range.lo) + '円</span></div>';
+      }
+    }
+    h += '<div class="bs-alloc">' + [['even', '均等に'], ['pay', '払戻をそろえる']].map(function (w) {
+      var s = shapeAll(m.points, m.buy, w[0]);
+      if (!s) {
+        return '<button type="button" class="bs-shape" disabled><span class="t"><b>' + w[1]
+          + '</b><span>オッズが出たら使えます</span></span></button>';
+      }
+      var mx = Math.max.apply(null, s);
+      // 棒は8本まで（点が多いときは間を抜く）
+      var bars = s.length <= 8 ? s : [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return s[Math.round(k * (s.length - 1) / 7)]; });
+      var r = payRange(m.points, s, site, heads);
+      return '<button type="button" class="bs-shape' + (same(s, m.units) ? ' on' : '') + '" data-bs-allocall="' + w[0]
+        + '"><span class="bars ' + w[0] + '">'
+        + bars.map(function (u) { return '<i style="height:' + Math.max(3, Math.round(u / mx * 26)) + 'px"></i>'; }).join('')
+        + '</span><span class="t"><b>' + w[1] + '</b><span class="n">'
+        + (r.lo === null ? '' : '最低 ' + yen(r.lo) + '円戻る') + '</span></span></button>';
+    }).join('') + '</div></section>';
+    return h;
+  }
+
   // シートの中身（ドロワーの中に入る）
   function renderList(raceId, site, probs, heads, oddsAll, openIds) {
     var lines = load(raceId);
@@ -352,6 +502,7 @@
     }
     var t = totals(lines, site, probs, heads, oddsAll);
     return '<div class="bs-list">'
+      + (lines.length >= 2 ? allCard(byType(lines), site, probs, heads, oddsAll) : '')
       + byType(lines).map(function (l) { return card(l, site, probs, heads, oddsAll, openIds); }).join('')
       + '</div>'
       + '<div class="bs-foot"><span>' + t.lines + '本 <span class="n">' + t.points + '</span>点</span>'
@@ -376,6 +527,7 @@
     load: load, add: add, remove: remove, stepUnit: stepUnit, setUnit: setUnit, clear: clear, skipItem: skipItem, keep: keep,
     itemUnit: itemUnit, stepItem: stepItem, reshape: reshape, _spread: spread,
     totals: totals, measure: measure,
+    measureAll: measureAll, reshapeAll: reshapeAll, setTotal: setTotal,
     renderList: renderList, renderBar: renderBar,
   };
 

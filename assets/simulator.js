@@ -394,18 +394,21 @@
       return { frame: item.frame, p: p, buyLine: buyLine, odds: odds, ev: ev, lowP: false, key: 'f' + item.frame.join('-') };
     }
     var ids = item;
-    var p2 = calcP(t.type, ids, probs, heads);
+    // 単勝と複勝は同じ券種ボタン（tansho）で tanFuku だけが違う。ここで分けないと、複勝でも単勝のオッズ・勝率になる
+    //   （2026-12-24 ユーザー「複勝が単勝オッズで表示されるバグを直してほしい」）
+    var type = (t.arity === 1 && state.tanFuku === 'fukusho') ? 'fukusho' : t.type;
+    var p2 = calcP(type, ids, probs, heads);
     if (p2 === null || p2 === undefined) return null;
     var buyLine2 = Harville.buyLine(p2);
     var odds2 = null, ev2 = null;
-    var oa2 = oddsForType(oddsAll, t.type);
+    var oa2 = oddsForType(oddsAll, type);
     if (oa2) {
-      var o = Harville.oddsUsed(oa2, t.type, ids);
+      var o = Harville.oddsUsed(oa2, type, ids);
       if (o !== null && o !== undefined) { odds2 = o; ev2 = Harville.ev(p2, o); }
     }
-    var pMin = (Harville.P_MIN[t.type] !== undefined) ? Harville.P_MIN[t.type] : 0;
+    var pMin = (Harville.P_MIN[type] !== undefined) ? Harville.P_MIN[type] : 0;
     var lowP2 = p2 < pMin;
-    return { ids: ids, p: p2, buyLine: buyLine2, odds: odds2, ev: ev2, lowP: lowP2, key: Harville.normKey(t.type, ids) };
+    return { ids: ids, p: p2, buyLine: buyLine2, odds: odds2, ev: ev2, lowP: lowP2, key: Harville.normKey(type, ids) };
   }
 
   // §4.7踏襲: EV降順 → 確率降順 → key昇順（EV無し行はEVあり行より後ろ）

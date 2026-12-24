@@ -178,7 +178,13 @@ function renderTracks(state, rerender) {
   el.querySelectorAll('.trk').forEach((trkEl, i) => {
     trkEl.addEventListener('click', () => {
       const sc = trackScroller();
-      if (sc) sc.scrollTo({ left: i * sc.clientWidth, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+      if (!sc) return;
+      const cur = pageAt(sc);
+      if (i === cur) return;
+      // 押した場まで紙をつなげてから送る（ふだんは両隣までしか無い）
+      setTrackWindow(sc, cur, Math.min(cur, i, SWIPE.a), Math.max(cur, i, SWIPE.b));
+      SWIPE.target = i;
+      sc.scrollTo({ left: (i - SWIPE.a) * sc.clientWidth, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
     });
   });
 }
@@ -191,19 +197,46 @@ function renderTracks(state, rerender) {
 // 画面の描き換えの速さ（ProMotion なら120Hz）で動き、勢い・端のゴム・1場ずつ止まるのも本物の iOS の動きになる。
 // 白いつまみは、対応ブラウザ（Safari 26 以降など）では CSS がスクロール位置に直接つなぐ（scroll-driven animations）。
 // 対応しないブラウザは scroll イベントで動かす
-const SWIPE = { busy: false, timer: 0 };
+//
+// 2026-12-24 ユーザー「一個横にスワイプしたらその先まで少し進むみたいな余韻が出ないようにしてほしい」:
+// 強く払うと、隣の場を行き過ぎてから戻っていた。止まっている間に、見ている場の両隣だけを残して他の場を外しておき
+// （a〜b 番目だけを並べる）、隣の場がいつも紙の端になるようにした。端のゴムは CSS の overscroll-behavior-x:none で切ってあるので、
+// どれだけ強く払っても隣の場でぴたりと止まる。指に付いてくる動きはブラウザの横スクロールのまま
+const SWIPE = { busy: false, timer: 0, a: 0, b: 0, touch: false, target: null };
 const REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PILL_BY_CSS = !!(window.CSS && CSS.supports('animation-timeline: --a') && CSS.supports('timeline-scope: --a'));
 if (PILL_BY_CSS) document.documentElement.classList.add('pill-sda');
 
 const trackScroller = () => document.querySelector('#races-list .vp26');
 
+// 見ている場の番号（全部の場で数えた番号）
+function pageAt(sc) {
+  const n = sc.children.length;
+  return Math.max(0, Math.min(n - 1, SWIPE.a + Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth))));
+}
+// 場の位置にぴたりと止まっているか
+function atPage(sc) {
+  return Math.abs(sc.scrollLeft - (pageAt(sc) - SWIPE.a) * sc.clientWidth) < 1.5;
+}
+// a〜b 番目の場だけを並べ、i 番目を見ている位置に合わせる。白いつまみの動く範囲（--pa・--pb）も同時に合わせる
+function setTrackWindow(sc, i, a, b) {
+  if (a === SWIPE.a && b === SWIPE.b) return;
+  SWIPE.a = a; SWIPE.b = b;
+  [...sc.children].forEach((pg, k) => pg.classList.toggle('off', k < a || k > b));
+  const seg = document.querySelector('#tracks .tracks');
+  if (seg) { seg.style.setProperty('--pa', a); seg.style.setProperty('--pb', b); }
+  sc.scrollLeft = (i - a) * sc.clientWidth;
+}
+function neighborWindow(sc, i) {
+  setTrackWindow(sc, i, Math.max(0, i - 1), Math.min(sc.children.length - 1, i + 1));
+}
+
 function placePill(sc) {
   if (PILL_BY_CSS || !sc) return;
   const pill = document.querySelector('#tracks .pill26');
   if (!pill) return;
   const n = sc.children.length;
-  const q = Math.max(0, Math.min(n - 1, sc.scrollLeft / Math.max(1, sc.clientWidth)));
+  const q = Math.max(0, Math.min(n - 1, SWIPE.a + sc.scrollLeft / Math.max(1, sc.clientWidth)));
   pill.style.transform = `translate3d(${q * 100}%,0,0)`; // 100%＝つまみ1つぶんの幅
 }
 
@@ -212,7 +245,7 @@ function placePill(sc) {
 function fitTrackHeight(sc, moving) {
   const pages = [...sc.children];
   if (!pages.length) return;
-  const i = Math.max(0, Math.min(pages.length - 1, Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth))));
+  const i = pageAt(sc);
   const h = moving ? Math.max(...pages.map((pg) => pg.offsetHeight)) : pages[i].offsetHeight;
   sc.style.height = `${h}px`;
 }
@@ -220,24 +253,43 @@ function fitTrackHeight(sc, moving) {
 function attachTrackScroll(sc, state) {
   const settled = () => {
     clearTimeout(SWIPE.timer);
-    SWIPE.busy = false;
+    if (!sc.isConnected) return;
+    SWIPE.busy = false; SWIPE.touch = false; SWIPE.target = null;
     const tracks = state.tracksForDate(state.activeDate);
-    const i = Math.max(0, Math.min(tracks.length - 1, Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth))));
+    const i = pageAt(sc);
     if (tracks[i] !== state.activeTrack) {
       state.activeTrack = tracks[i];
       document.querySelectorAll('#tracks .trk').forEach((el, k) => el.classList.toggle('on', k === i));
     }
+    if (atPage(sc)) neighborWindow(sc, i);
     fitTrackHeight(sc, false);
     placePill(sc);
   };
   const hasEnd = 'onscrollend' in window;
+  const wait = () => { clearTimeout(SWIPE.timer); SWIPE.timer = setTimeout(() => { if (SWIPE.touch !== true) settled(); }, 150); };
   sc.addEventListener('scroll', () => {
+    // 指が離れていて場の位置に着いたら、その場で止まったとみなす（続けて払ったとき、次の場がすぐ出せるように）
+    if (!SWIPE.touch && atPage(sc) && (SWIPE.target === null || SWIPE.target === pageAt(sc))) { settled(); return; }
     if (!SWIPE.busy) { SWIPE.busy = true; fitTrackHeight(sc, true); }
     placePill(sc);
     // scrollend が無いブラウザは、スクロールが150ms止まったら止まったとみなす
-    if (!hasEnd) { clearTimeout(SWIPE.timer); SWIPE.timer = setTimeout(settled, 150); }
+    if (!hasEnd) wait();
   }, { passive: true });
-  if (hasEnd) sc.addEventListener('scrollend', settled, { passive: true });
+  sc.addEventListener('touchstart', () => { SWIPE.touch = true; SWIPE.target = null; }, { passive: true });
+  sc.addEventListener('touchend', (e) => {
+    if (e.touches.length) return;
+    SWIPE.touch = false;
+    if (atPage(sc)) settled(); else if (!hasEnd) wait();
+  }, { passive: true });
+  // 位置合わせ（setTrackWindow）でも scrollend が来る。場のボタンで送っている途中と、指が触れている間のものは数えない
+  if (hasEnd) {
+    sc.addEventListener('scrollend', () => {
+      if (SWIPE.touch === true || (SWIPE.target !== null && SWIPE.target !== pageAt(sc))) return;
+      settled();
+    }, { passive: true });
+  }
+  sc.addEventListener('touchcancel', () => { SWIPE.touch = 'cancel'; }, { passive: true });
+  sc.addEventListener('wheel', () => { SWIPE.target = null; }, { passive: true });
   // 書体の読み込みなどで場の高さが変わったら、窓の高さを合わせ直す
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(() => { if (!SWIPE.busy && sc.isConnected) fitTrackHeight(sc, false); });
@@ -407,7 +459,9 @@ function renderRaceList(state, races) {
   });
   el.innerHTML = `<div class="vp26">${lists.map((l) => `<div class="pg26">${l}</div>`).join('')}</div>`;
   const sc = trackScroller();
-  sc.scrollLeft = Math.max(0, tracks.indexOf(state.activeTrack)) * sc.clientWidth;
+  clearTimeout(SWIPE.timer);
+  Object.assign(SWIPE, { busy: false, touch: false, target: null, a: -1, b: -1 });
+  neighborWindow(sc, Math.max(0, tracks.indexOf(state.activeTrack)));
   fitTrackHeight(sc, false);
   placePill(sc);
   attachTrackScroll(sc, state);

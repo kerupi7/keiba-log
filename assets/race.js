@@ -929,6 +929,12 @@ function setupBetSheet(site, oddsAll) {
       BetSheet.reshape(BS.raceId, al.dataset.id, al.dataset.bsAlloc, BS.site, BS.probs, BS.heads, BS.oddsAll);
       bsPaintList(); bsPaintBar(); return;
     }
+    // シート全体の「均等に」「払戻をそろえる」（2026-12-24）
+    const aa = e.target.closest('[data-bs-allocall]');
+    if (aa) {
+      BetSheet.reshapeAll(BS.raceId, aa.dataset.bsAllocall, BS.site, BS.probs, BS.heads, BS.oddsAll);
+      bsPaintList(); bsPaintBar(); return;
+    }
     const op = e.target.closest('[data-bs-open]');
     if (op) {
       const id = op.dataset.bsOpen;
@@ -947,18 +953,24 @@ function setupBetSheet(site, oddsAll) {
   // 金額を直接入れる（2026-10-18）。確定（キーボードの完了・欄の外を押す）で保存して描き直す。
   //   入れられない値（空・100円未満）は前の金額に戻す
   document.addEventListener('change', (e) => {
+    const tot = e.target.closest('[data-bs-total]');
+    if (tot) {
+      const r = BetSheet.setTotal(BS.raceId, tot.value, BS.site, BS.probs, BS.heads, BS.oddsAll);
+      if (!r.ok) bsToast(`${r.points}点あるので、予算は${r.min.toLocaleString('ja-JP')}円から`);
+      bsPaintList(); bsPaintBar(); return;
+    }
     const amt = e.target.closest('[data-bs-amt]');
     if (!amt) return;
     BetSheet.setUnit(BS.raceId, amt.dataset.bsAmt, amt.value, BS.site);
     bsPaintList(); bsPaintBar();
   });
   document.addEventListener('focusin', (e) => {
-    const amt = e.target.closest('[data-bs-amt]');
+    const amt = e.target.closest('[data-bs-amt],[data-bs-total]');
     if (amt) amt.select();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') bsClose();
-    if (e.key === 'Enter' && e.target.closest('[data-bs-amt]')) e.target.blur();
+    if (e.key === 'Enter' && e.target.closest('[data-bs-amt],[data-bs-total]')) e.target.blur();
   });
 
   bsPaintBar();

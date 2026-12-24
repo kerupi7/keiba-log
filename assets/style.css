@@ -4221,6 +4221,16 @@ body.bs-locked{overflow:hidden}
 .bs-clear{border:1px solid var(--rule);background:#fff;color:var(--cap);font:inherit;
   font-size:12px;border-radius:6px;padding:6px 11px;cursor:pointer}
 
+/* 2026-12-24 シート全体の配分（2本以上のときだけ一番上に出す）。部品は1枚の札と同じ帯・同じ配り直しボタン */
+.bs-all{border-color:var(--navy)}
+.bs-all-top{display:flex;align-items:center;gap:8px;padding:9px 10px}
+.bs-all-top .t{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--text)}
+.bs-all-top .t small{display:block;font-size:10.5px;font-weight:500;color:var(--cap)}
+.bs-all-top label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--cap)}
+.bs-all-top input{width:104px;min-width:0;text-align:right;font-size:17px;font-weight:700;color:var(--text);
+  border:1px solid var(--rule);border-radius:8px;background:#fff;padding:5px 8px}
+.bs-all-top input:focus{outline:none;border-color:var(--navy)}
+
 /* 入れた・入らなかったの知らせ。バーの上に出す */
 #bs-toast{position:fixed;left:50%;transform:translateX(-50%) translateY(8px);
   bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;
@@ -5445,9 +5455,11 @@ html:has(.container.st26){background:#F2F2F7}   /* 評価は1枚で短く、下�
    窓を左右14px（.container の余白）広げ、ページの中に14pxの余白を取る。端のカードの影と激アツの黄色い縁が切れず、払う間は場と場の間が28px空く。
    窓の高さは index.js が見ている場に合わせる（fitTrackHeight）。 */
 .container.top .vp26{display:flex;align-items:flex-start;margin:0 -14px;overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-timeline:--trk26 x}
+  scroll-snap-type:x mandatory;overscroll-behavior-x:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-timeline:--trk26 x}
 .container.top .vp26::-webkit-scrollbar{display:none}
 .container.top .pg26{flex:0 0 100%;min-width:0;padding:0 14px;scroll-snap-align:start;scroll-snap-stop:always}
+/* 見ている場の両隣より先は外しておく（隣の場を行き過ぎないように。index.js の setTrackWindow） */
+.container.top .pg26.off{display:none}
 /* 白いつまみは1つの部品（今までは選んだボタン自体を白くしていた）。幅は場の数（--n）で割る */
 .container.top .tracks.seg26{position:relative}
 .container.top .tracks.seg26 .pill26{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n,1));border-radius:7px;background:#fff;
@@ -5457,7 +5469,7 @@ html:has(.container.st26){background:#F2F2F7}   /* 評価は1枚で短く、下�
 /* 対応ブラウザでは、つまみをスクロール位置に CSS で直接つなぐ（JS を通らないので一覧とずれない） */
 .pill-sda .container.top #races-section{timeline-scope:--trk26}
 .pill-sda .container.top .tracks.seg26 .pill26{animation:pill26 linear both;animation-timeline:--trk26}
-@keyframes pill26{from{transform:translateX(0)}to{transform:translateX(calc((var(--n,1) - 1) * 100%))}}
+@keyframes pill26{from{transform:translateX(calc(var(--pa,0) * 100%))}to{transform:translateX(calc(var(--pb,0) * 100%))}}
 
 /* ---- 勝率・連対率・複勝率の切り替え（145-spec・mockup-342 案3「並び替える輪」） ----
    評価の列を 評価／勝率／連対率／複勝率 で替える。率は輪（一周＝100%）、上位3頭の輪だけ紺。
