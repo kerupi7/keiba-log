@@ -90,6 +90,9 @@
 }
 
 *{box-sizing:border-box}
+/* 押しミスでページごと拡大されないようにする（2026-12-24 ユーザー指示）。動かす（縦横）だけ許し、連打と2本指の拡大を断る。
+   iPhone は viewport の user-scalable=no を無視することがあるので、ここと app.js の gesturestart でも止める */
+html{touch-action:pan-x pan-y}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-family:var(--font);line-height:1.5;letter-spacing:normal}
 a{color:var(--link);text-decoration:none}

@@ -1,3 +1,10 @@
+// ページごとの拡大を止める（2026-12-24 ユーザー指示「押しミスるとズームされて戻すの大変」）。
+//   iPhone の2本指の拡大は gesture で届く。連打の拡大は style.css の touch-action、入力欄を押した時の拡大は viewport の maximum-scale で止める。
+//   新聞の面だけの拡大縮小（race.js の setupPaperZoom）は、自分で倍率を計算しているのでそのまま動く
+['gesturestart', 'gesturechange'].forEach((t) => {
+  document.addEventListener(t, (e) => { e.preventDefault(); }, { passive: false });
+});
+
 // 共通層: データ取得・フォーマッタ・共有ヘッダ
 // 将来の有料化ではここ(getData)に認証を差し込む想定。
 
