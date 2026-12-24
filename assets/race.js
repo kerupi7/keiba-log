@@ -2474,7 +2474,8 @@ function rtMapImage(cells) {
   }
 }
 
-function raceTypeCardHtml(h, site, bare) {
+// chip＝見出しのすぐ右に置く小さな札（1頭だけ見る画面の「今日の展開」。押すと札が裏返る・2026-12-24）
+function raceTypeCardHtml(h, site, bare, chip = '') {
   const rt = (h || {}).race_type_record || {};
   const byCode = {};
   (rt.rows || []).forEach((r) => { byCode[r.code] = r; });
@@ -2496,7 +2497,7 @@ function raceTypeCardHtml(h, site, bare) {
   const basePct = ov.top3_pct != null ? Math.round(ov.top3_pct) : null;
   const best = cells.filter((c) => c.n >= 2).sort((a, b) => (b.p - a.p) || (b.n - a.n))[0] || null;
   const mainProb = sc.main ? Math.round((sc.main.prob || 0) * 100) : null;
-  const head = `<div class="ax2-sec"><span class="ax2-st">${AX_IC.pace(sc.main && sc.main.code)}レースの型</span><span class="ax2-sr">3着内の率・走数</span></div>`;
+  const head = `<div class="ax2-sec"><span class="ax2-st">${AX_IC.pace(sc.main && sc.main.code)}レースの型${chip}</span><span class="ax2-sr">3着内の率・走数</span></div>`;
   const wrap = (body) => `<div class="${bare ? 'rtT rt2 ax-bare' : 'h-card b-rtd rtT rt2'}" data-gold-head="レースの型べつ成績">${head}${body}</div>`;
   if (!tot) return wrap('<div class="ax-none">型の付いた走が無い</div>');
   const src = rtMapImage(cells);
