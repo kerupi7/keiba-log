@@ -1798,7 +1798,8 @@
       '<div class="b-none">記録なし</div>'}</div>`;
     // レースの型べつ成績。**中身は race.js の raceTypeCardHtml が正本**（馬名の札と同じ形・2026-09-24）
     //   2026-10-13 から、コース適性とレースの型を1枚のカードに入れる（mockup-306。間は線1本）
-    //   2026-12-24 ユーザー「レースの型を押すとひっくり返って今日の展開画面が見れるようにしたい」。見出しの札は裏があることの目印で、押せるのはかたまり全体（rtOpen）
+    //   2026-12-24 ユーザー「レースの型を押すとひっくり返って今日の展開画面が見れるようにしたい」。
+    //   同日 ユーザー「今日の展開ってボタンを押した時だけ反転するように」。押せるのは見出しの札だけ（rtOpen）
     const chip = tenkaiHas() ? `<span class="yf-rtgo" role="button">${RT_FLIP_IC}今日の展開</span>` : '';
     const rt = window.RtCard ? window.RtCard(h, site, true, chip) : '';
     const one = aptIn ? `<div class="h-card b-crd b-apt2">${aptIn}${rt}</div>` : `${crCard}${rt ? `<div class="h-card b-crd b-apt2">${rt}</div>` : ''}`;
@@ -1979,13 +1980,13 @@
   //   長いので、ほかのページと同じく札に収まるまで縮めて見せる（fitPage）。枠や馬番を押して開く本番の札は、この画面では開かない
   // その馬の目立たせ方は、脚質の区画ごと明るくし、ほかの馬番を灰色にする（2026-09-17 決定・H3。黒い輪 H0・薄くする H1・一文 H2 は選ばなかった）
   let tenkaiCache = null;
-  // 基本のページの「レースの型」→ 札が裏返って今日の展開（馬場・ペース・今週の結果・この馬を強調した展開ボード）。2026-12-24
+  // 基本のページの「レースの型」の見出しの札「今日の展開」→ 裏返って今日の展開（馬場・ペース・今週の結果・この馬を強調した展開ボード）。2026-12-24
   //   裏返す動きは絞り込みの札と同じ m225Open。裏はどこを押しても表に戻る。見るだけなので金の枠は付けない（pg を渡さない）
   const RT_FLIP_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M2.5 6.2A5.6 5.6 0 0 1 13 4.6"/><path d="M13.4 1.8v3.1h-3.1"/><path d="M13.5 9.8A5.6 5.6 0 0 1 3 11.4"/><path d="M2.6 14.2v-3.1h3.1"/></svg>';   // race.js R27_FLIP_IC と同じ絵
   const tenkaiHas = () => !!document.querySelector('.race20 .tenkaiview .lz');   // 展開の面が組めたレースだけ
   function rtOpen(target) {
-    if (M225_BACK || !target.closest('.rtT') || !tenkaiHas()) return false;
+    if (M225_BACK || !target.closest('.yf-rtgo') || !tenkaiHas()) return false;
     m225Open({ title: '今日の展開', page: tenkaiPage(Q[S.idx]) }, Q[S.idx]);
     return true;
   }
@@ -4190,7 +4191,7 @@
       // コース適性の山は押すと距離が替わる部品。ボタンと同じく、押してもページを送らない
       //   （右半分の距離を押すと次のページへ進んでいた・2026-09-24 ユーザー指摘）
       if (e.target.closest('.ax-hit')) return;
-      // レースの型は押すと裏返る。ページを送った直後の押し直しは、下の data-goto と同じく左右の送りとして扱う
+      // レースの型の「今日の展開」の札は押すと裏返る（札だけ。かたまりのほかの所はふつうのページ送り）。ページを送った直後の押し直しは、下の data-goto と同じく左右の送りとして扱う
       if (now - lastTurnAt >= TURN_GUARD_MS && rtOpen(e.target)) return;
       const rc = card.getBoundingClientRect();
       const x = (e.clientX - rc.left) / rc.width;
