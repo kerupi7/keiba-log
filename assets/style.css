@@ -5466,9 +5466,9 @@ html:has(.container.st26){background:#F2F2F7}   /* 評価は1枚で短く、下�
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);pointer-events:none}
 .container.top .tracks.seg26 .trk{position:relative;z-index:1}
 .container.top .tracks.seg26 .trk.on{background:transparent;box-shadow:none}
-/* 対応ブラウザでは、つまみをスクロール位置に CSS で直接つなぐ（JS を通らないので一覧とずれない） */
+/* 対応ブラウザでは、動いている間（.mv）だけ、つまみをスクロール位置に CSS で直接つなぐ。止まっている間は index.js の restPill が置く */
 .pill-sda .container.top #races-section{timeline-scope:--trk26}
-.pill-sda .container.top .tracks.seg26 .pill26{animation:pill26 linear both;animation-timeline:--trk26}
+.pill-sda .container.top .tracks.seg26.mv .pill26{animation:pill26 linear both;animation-timeline:--trk26}
 @keyframes pill26{from{transform:translateX(calc(var(--pa,0) * 100%))}to{transform:translateX(calc(var(--pb,0) * 100%))}}
 
 /* ---- 勝率・連対率・複勝率の切り替え（145-spec・mockup-342 案3「並び替える輪」） ----

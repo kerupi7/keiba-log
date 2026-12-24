@@ -184,6 +184,7 @@ function renderTracks(state, rerender) {
       // 押した場まで紙をつなげてから送る（ふだんは両隣までしか無い）
       setTrackWindow(sc, cur, Math.min(cur, i, SWIPE.a), Math.max(cur, i, SWIPE.b));
       SWIPE.target = i;
+      movePill();
       sc.scrollTo({ left: (i - SWIPE.a) * sc.clientWidth, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
     });
   });
@@ -221,14 +222,31 @@ function atPage(sc) {
 // a〜b 番目の場だけを並べ、i 番目を見ている位置に合わせる。白いつまみの動く範囲（--pa・--pb）も同時に合わせる
 function setTrackWindow(sc, i, a, b) {
   if (a === SWIPE.a && b === SWIPE.b) return;
+  const shift = a !== SWIPE.a;
   SWIPE.a = a; SWIPE.b = b;
   [...sc.children].forEach((pg, k) => pg.classList.toggle('off', k < a || k > b));
   const seg = document.querySelector('#tracks .tracks');
   if (seg) { seg.style.setProperty('--pa', a); seg.style.setProperty('--pb', b); }
-  sc.scrollLeft = (i - a) * sc.clientWidth;
+  if (shift) sc.scrollLeft = (i - a) * sc.clientWidth;
 }
-function neighborWindow(sc, i) {
-  setTrackWindow(sc, i, Math.max(0, i - 1), Math.min(sc.children.length - 1, i + 1));
+// rest＝勢いも残っていない、本当に止まった時だけ true。左端の場が変わると位置（scrollLeft）も動かすことになり、
+// 勢いが残るうちに動かすと、iPhone では画面の位置と食い違うおそれがある。右に場を足すだけなら位置は動かないので、いつでもよい
+function neighborWindow(sc, i, rest) {
+  const a = Math.max(0, i - 1);
+  setTrackWindow(sc, i, rest ? a : SWIPE.a, Math.min(sc.children.length - 1, i + 1));
+}
+// 白いつまみは、止まっている間は見ている場の位置に置いておく。スクロール位置につなぐのは動いている間（.mv）だけ
+//   （2026-12-24 ユーザー「トグルは中山になってて、表示が中京になってたりする」。つなぎっぱなしだと、
+//   レースから戻った時などに一覧と別々の位置のまま残ることがある）
+function movePill() { document.querySelector('#tracks .tracks')?.classList.add('mv'); }
+function restPill(i) {
+  document.querySelector('#tracks .tracks')?.classList.remove('mv');
+  const pill = document.querySelector('#tracks .pill26');
+  if (pill) pill.style.transform = `translate3d(${i * 100}%,0,0)`;
+}
+function markTrack(state, i) {
+  state.activeTrack = state.tracksForDate(state.activeDate)[i];
+  document.querySelectorAll('#tracks .trk').forEach((el, k) => el.classList.toggle('on', k === i));
 }
 
 function placePill(sc) {
@@ -251,41 +269,38 @@ function fitTrackHeight(sc, moving) {
 }
 
 function attachTrackScroll(sc, state) {
-  const settled = () => {
+  // rest＝scrollend などで、勢いも含めて止まったと分かっている時
+  const settled = (rest) => {
     clearTimeout(SWIPE.timer);
     if (!sc.isConnected) return;
     SWIPE.busy = false; SWIPE.touch = false; SWIPE.target = null;
-    const tracks = state.tracksForDate(state.activeDate);
     const i = pageAt(sc);
-    if (tracks[i] !== state.activeTrack) {
-      state.activeTrack = tracks[i];
-      document.querySelectorAll('#tracks .trk').forEach((el, k) => el.classList.toggle('on', k === i));
-    }
-    if (atPage(sc)) neighborWindow(sc, i);
+    markTrack(state, i);
+    if (atPage(sc)) { neighborWindow(sc, i, rest === true); restPill(i); } else placePill(sc);
     fitTrackHeight(sc, false);
-    placePill(sc);
   };
   const hasEnd = 'onscrollend' in window;
-  const wait = () => { clearTimeout(SWIPE.timer); SWIPE.timer = setTimeout(() => { if (SWIPE.touch !== true) settled(); }, 150); };
+  const wait = () => { clearTimeout(SWIPE.timer); SWIPE.timer = setTimeout(() => { if (SWIPE.touch !== true) settled(true); }, 150); };
   sc.addEventListener('scroll', () => {
     // 指が離れていて場の位置に着いたら、その場で止まったとみなす（続けて払ったとき、次の場がすぐ出せるように）
-    if (!SWIPE.touch && atPage(sc) && (SWIPE.target === null || SWIPE.target === pageAt(sc))) { settled(); return; }
-    if (!SWIPE.busy) { SWIPE.busy = true; fitTrackHeight(sc, true); }
+    if (!SWIPE.touch && atPage(sc) && (SWIPE.target === null || SWIPE.target === pageAt(sc))) { settled(false); wait(); return; }
+    if (!SWIPE.busy) { SWIPE.busy = true; movePill(); fitTrackHeight(sc, true); }
     placePill(sc);
     // scrollend が無いブラウザは、スクロールが150ms止まったら止まったとみなす
-    if (!hasEnd) wait();
+    if (hasEnd) clearTimeout(SWIPE.timer); else wait();
   }, { passive: true });
-  sc.addEventListener('touchstart', () => { SWIPE.touch = true; SWIPE.target = null; }, { passive: true });
+  sc.addEventListener('touchstart', () => { clearTimeout(SWIPE.timer); SWIPE.touch = true; SWIPE.target = null; movePill(); }, { passive: true });
   sc.addEventListener('touchend', (e) => {
     if (e.touches.length) return;
     SWIPE.touch = false;
-    if (atPage(sc)) settled(); else if (!hasEnd) wait();
+    // 指を離した時にもう場の位置にいれば、scrollend は来ないことがあるので、こちらでも止まるのを待つ
+    if (atPage(sc)) { settled(false); wait(); } else if (!hasEnd) wait();
   }, { passive: true });
   // 位置合わせ（setTrackWindow）でも scrollend が来る。場のボタンで送っている途中と、指が触れている間のものは数えない
   if (hasEnd) {
     sc.addEventListener('scrollend', () => {
       if (SWIPE.touch === true || (SWIPE.target !== null && SWIPE.target !== pageAt(sc))) return;
-      settled();
+      settled(true);
     }, { passive: true });
   }
   sc.addEventListener('touchcancel', () => { SWIPE.touch = 'cancel'; }, { passive: true });
@@ -461,10 +476,19 @@ function renderRaceList(state, races) {
   const sc = trackScroller();
   clearTimeout(SWIPE.timer);
   Object.assign(SWIPE, { busy: false, touch: false, target: null, a: -1, b: -1 });
-  neighborWindow(sc, Math.max(0, tracks.indexOf(state.activeTrack)));
+  const at = Math.max(0, tracks.indexOf(state.activeTrack));
+  neighborWindow(sc, at, true);
   fitTrackHeight(sc, false);
-  placePill(sc);
+  markTrack(state, at);
+  restPill(at);
   attachTrackScroll(sc, state);
+  // 押したカードの場＝いま目に見えている場。レースから戻った時は、この場に合わせて描き直す（main の pageshow）
+  sc.addEventListener('click', (e) => {
+    const list = e.target.closest('.rl26');
+    if (!list) return;
+    markTrack(state, tracks.indexOf(list.dataset.track));
+    try { sessionStorage.setItem('idx-at', JSON.stringify({ d: state.activeDate, t: state.activeTrack })); } catch (err) { /* 覚えないだけ */ }
+  });
 }
 
 function renderEmpty() {
@@ -495,6 +519,13 @@ async function main() {
   // 旧版が書き込んだ #d=&t= が残っていると紛らわしいので消す
   if (window.location.hash) history.replaceState(null, '', window.location.pathname);
   const state = initState(races);
+  // 前の画面が残っていなくて読み込み直しになった時も、「戻る」で来たなら、開いたレースの日と場に戻す。
+  // 普通に開いた時は今までどおり一番近い開催日の左端の場（古い日に固定しないため）
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    const at = nav && nav.type === 'back_forward' ? JSON.parse(sessionStorage.getItem('idx-at')) : null;
+    if (at && state.dates.includes(at.d) && state.tracksForDate(at.d).includes(at.t)) { state.activeDate = at.d; state.activeTrack = at.t; }
+  } catch (e) { /* いつもの場で開く */ }
   const rerender = () => {
     renderDateTabs(state, rerender);
     renderTracks(state, rerender);
@@ -503,9 +534,12 @@ async function main() {
   };
   rerender();
   window.addEventListener('resize', () => { const sc = trackScroller(); if (sc) { fitTrackHeight(sc, false); placePill(sc); } });
+  // レースの画面から払って戻ると、ブラウザは前の画面をそのまま出し直す（読み込み直さない）。横スクロールの位置と
+  // つまみが元どおりになるとは限らないので、見ていた場に合わせて両方を描き直す（2026-12-24）
+  window.addEventListener('pageshow', (e) => { if (e.persisted) rerender(); });
   // 136-spec: 次のレース・終わったレースは時刻で動くので、1分ごとに一覧だけ描き直す
   // 横にスクロールしている途中は描き直さない（位置が跳ぶため）
-  setInterval(() => { if (!SWIPE.busy) renderRaceList(state, races); }, 60000);
+  setInterval(() => { if (!SWIPE.busy && SWIPE.touch !== true) renderRaceList(state, races); }, 60000);
   // 「次」の札の残り時間は1秒ごと。0になったら一覧を描き直して、札を次のレースへ移す
   setInterval(() => {
     let passed = false;
@@ -516,7 +550,7 @@ async function main() {
       if (card) card.classList.toggle('soon', left < SOON_MS);
       if (left <= 0) passed = true;
     });
-    if (passed && !SWIPE.busy) renderRaceList(state, races);
+    if (passed && !SWIPE.busy && SWIPE.touch !== true) renderRaceList(state, races);
   }, 1000);
 }
 
